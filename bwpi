@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+#
+# bwpi -- Launch pi inside a bubblewrap sandbox.
+#
+# / is mounted read-only.
+# $HOME/w/pies, $PWD, and ~/.pi are read-write.
+# Use -m/--mount <path> for extra read-write bind mounts.
+
+set -euo pipefail
+
+RW_BINDS=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --mount|-m)
+            if [[ -z "${2:-}" ]]; then
+                echo "Error: $1 requires a path argument" >&2
+                exit 1
+            fi
+            RW_BINDS+=(--bind "$2" "$2")
+            shift 2
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
+
+exec bwrap \
+    --ro-bind / / \
+    --bind "$HOME/w/pies" "$HOME/w/pies" \
+    --bind "$HOME/.pi" "$HOME/.pi" \
+    --bind "$PWD" "$PWD" \
+    "${RW_BINDS[@]}" \
+    --tmpfs /tmp \
+    --tmpfs /var/tmp \
+    --proc /proc \
+    --dev /dev \
+    --die-with-parent \
+    --new-session \
+    -- pi "$@"
