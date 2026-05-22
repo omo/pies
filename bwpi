@@ -29,6 +29,7 @@ exec bwrap \
     --ro-bind / / \
     --bind "$HOME/w/pies" "$HOME/w/pies" \
     --bind "$HOME/.pi" "$HOME/.pi" \
+    --bind "$HOME/.npm/" "$HOME/.npm/" \
     --bind "$PWD" "$PWD" \
     "${RW_BINDS[@]}" \
     --tmpfs /tmp \
